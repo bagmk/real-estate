@@ -1,35 +1,48 @@
 Portfolio,Ticker,Now $,Target $,Trade $
-Pasted proposal,ANT,232,300,68
-Pasted proposal,BRK-B,577,575,-2
-Pasted proposal,CIBR,0,500,500
-Pasted proposal,GOOGL,285,250,-35
-Pasted proposal,MTSI,155,0,-155
-Pasted proposal,NET,362,200,-162
-Pasted proposal,NVDA,396,250,-146
-Pasted proposal,PANW,464,0,-464
-Pasted proposal,PWR,27,0,-27
-Pasted proposal,VTI,0,425,425
-Recommended: ERC AI x Security,AMZN,0,225,225
-Recommended: ERC AI x Security,ANT,232,250,18
-Recommended: ERC AI x Security,BRK-B,577,0,-577
-Recommended: ERC AI x Security,CIBR,0,250,250
-Recommended: ERC AI x Security,CRWD,0,150,150
-Recommended: ERC AI x Security,GOOGL,285,250,-35
-Recommended: ERC AI x Security,MTSI,155,175,20
-Recommended: ERC AI x Security,NET,362,125,-237
-Recommended: ERC AI x Security,NVDA,396,150,-246
-Recommended: ERC AI x Security,PANW,464,200,-264
-Recommended: ERC AI x Security,PWR,27,175,148
-Recommended: ERC AI x Security,SMH,0,200,200
-Recommended: ERC AI x Security,VTI,0,350,350
-Simpler ETF-heavy,ANT,232,250,18
-Simpler ETF-heavy,BRK-B,577,0,-577
-Simpler ETF-heavy,CIBR,0,749,749
-Simpler ETF-heavy,GOOGL,285,250,-35
-Simpler ETF-heavy,MTSI,155,0,-155
-Simpler ETF-heavy,NET,362,200,-162
-Simpler ETF-heavy,NVDA,396,0,-396
-Simpler ETF-heavy,PANW,464,175,-289
-Simpler ETF-heavy,PWR,27,0,-27
-Simpler ETF-heavy,SMH,0,375,375
-Simpler ETF-heavy,VTI,0,500,500
+Pasted proposal,ANT,231.68,248.89,17.21
+Pasted proposal,BRK-B,153.71,477.04,323.33
+Pasted proposal,CIBR,0.0,414.82,414.82
+Pasted proposal,GOOGL,285.18,207.41,-77.77
+Pasted proposal,MTSI,154.68,0.0,-154.68
+Pasted proposal,NET,361.73,165.93,-195.8
+Pasted proposal,NVDA,396.33,207.41,-188.92
+Pasted proposal,PANW,463.77,0.0,-463.77
+Pasted proposal,PWR,27.0,0.0,-27.0
+Pasted proposal,VTI,0.0,352.59,352.59
+ERC VTI-core (v1),AMZN,0.0,186.67,186.67
+ERC VTI-core (v1),ANT,231.68,207.41,-24.27
+ERC VTI-core (v1),BRK-B,153.71,0.0,-153.71
+ERC VTI-core (v1),CIBR,0.0,207.41,207.41
+ERC VTI-core (v1),CRWD,0.0,124.44,124.44
+ERC VTI-core (v1),GOOGL,285.18,207.41,-77.77
+ERC VTI-core (v1),MTSI,154.68,145.19,-9.49
+ERC VTI-core (v1),NET,361.73,103.7,-258.03
+ERC VTI-core (v1),NVDA,396.33,124.44,-271.89
+ERC VTI-core (v1),PANW,463.77,165.93,-297.84
+ERC VTI-core (v1),PWR,27.0,145.19,118.19
+ERC VTI-core (v1),SMH,0.0,165.93,165.93
+ERC VTI-core (v1),VTI,0.0,290.37,290.37
+Recommended: ERC VTI+BRK,AMZN,0.0,165.93,165.93
+Recommended: ERC VTI+BRK,ANT,231.68,207.41,-24.27
+Recommended: ERC VTI+BRK,BRK-B,153.71,207.41,53.7
+Recommended: ERC VTI+BRK,CIBR,0.0,186.67,186.67
+Recommended: ERC VTI+BRK,CRWD,0.0,103.7,103.7
+Recommended: ERC VTI+BRK,GOOGL,285.18,186.67,-98.51
+Recommended: ERC VTI+BRK,MTSI,154.68,124.44,-30.24
+Recommended: ERC VTI+BRK,NET,361.73,82.96,-278.77
+Recommended: ERC VTI+BRK,NVDA,396.33,103.7,-292.63
+Recommended: ERC VTI+BRK,PANW,463.77,145.19,-318.58
+Recommended: ERC VTI+BRK,PWR,27.0,165.93,138.93
+Recommended: ERC VTI+BRK,SMH,0.0,145.19,145.19
+Recommended: ERC VTI+BRK,VTI,0.0,248.89,248.89
+Simpler ETF-heavy,ANT,231.68,207.41,-24.27
+Simpler ETF-heavy,BRK-B,153.71,0.0,-153.71
+Simpler ETF-heavy,CIBR,0.0,622.22,622.22
+Simpler ETF-heavy,GOOGL,285.18,207.41,-77.77
+Simpler ETF-heavy,MTSI,154.68,0.0,-154.68
+Simpler ETF-heavy,NET,361.73,165.93,-195.8
+Simpler ETF-heavy,NVDA,396.33,0.0,-396.33
+Simpler ETF-heavy,PANW,463.77,145.19,-318.58
+Simpler ETF-heavy,PWR,27.0,0.0,-27.0
+Simpler ETF-heavy,SMH,0.0,311.11,311.11
+Simpler ETF-heavy,VTI,0.0,414.82,414.82

@@ -41,6 +41,9 @@ UNIV = [t for v in THEMES.values() for t in v]
 THEME_OF = {t: k for k, v in THEMES.items() for t in v}
 ETFS = {"VTI", "SMH", "CIBR"}
 ER = {"VTI": 0.0003, "SMH": 0.0035, "CIBR": 0.0060}  # expense ratios (approx.)
+# Actual holdings ($) from the Robinhood screenshot of 2026-12-09 (BRK.B is 0.2665 sh, not $577)
+HOLD = {"NVDA": 396.33, "NET": 361.73, "PANW": 463.77, "ANT": 231.68, "MTSI": 154.68,
+        "GOOGL": 285.18, "PWR": 27.00, "BRK-B": 153.71}
 
 
 def load(t):
@@ -233,7 +236,7 @@ def main():
             oos[k].append(port_ret(Rm.loc[[d]], cur[k]).iloc[0])
     O = pd.DataFrame(oos, index=dates)
     bench = {"VTI": Rm.VTI, "QQQ": Rm.QQQ, "CIBR": Rm.CIBR, "ARKK": Rm.ARKK, "SMH": Rm.SMH}
-    cur_port = {"BRK-B": .231, "PANW": .186, "NVDA": .159, "NET": .145, "GOOGL": .114, "MTSI": .062, "PWR": .011}
+    cur_port = {k: v for k, v in HOLD.items() if k != "ANT"}  # port_ret renormalizes
     paste = {"BRK-B": .23, "VTI": .17, "CIBR": .20, "NET": .08, "NVDA": .10, "GOOGL": .10}
     for k, s in bench.items():
         O[k] = s.loc[dates]
@@ -245,8 +248,7 @@ def main():
 
     # ---- 5. candidate portfolios (with ANT) evaluated on full history (ANT sleeve excluded) + stress
     cands = {
-        "Current": {"BRK-B": .231, "PANW": .186, "NVDA": .159, "NET": .145, "GOOGL": .114, "ANT": .093,
-                    "MTSI": .062, "PWR": .011},
+        "Current": {k: v / sum(HOLD.values()) for k, v in HOLD.items()},
         "Pasted proposal": {"BRK-B": .23, "VTI": .17, "CIBR": .20, "NET": .08, "ANT": .12, "NVDA": .10, "GOOGL": .10},
     }
     res["cands_pre"] = cands
@@ -264,13 +266,14 @@ if __name__ == "__main__":
 
 
 # ============================================================================= part 2: candidates
-HOLD = {"BRK-B": 577, "PANW": 464, "NVDA": 396, "NET": 362, "GOOGL": 285, "ANT": 232, "MTSI": 155, "PWR": 27}
 CANDS = {
     "Current": {k: v / sum(HOLD.values()) for k, v in HOLD.items()},
     "Pasted proposal": {"BRK-B": .23, "VTI": .17, "CIBR": .20, "NET": .08, "ANT": .12, "NVDA": .10, "GOOGL": .10},
-    # Risk-parity (ERC) solution on an 11-asset universe + ANT fixed 10%, rounded to whole percents
-    "Recommended: ERC AI x Security": {"VTI": .14, "GOOGL": .10, "AMZN": .09, "ANT": .10, "NVDA": .06, "SMH": .08,
+    # Risk-parity (ERC) solutions with ANT fixed at 10%, rounded to whole percents (see part3)
+    "ERC VTI-core (v1)": {"VTI": .14, "GOOGL": .10, "AMZN": .09, "ANT": .10, "NVDA": .06, "SMH": .08,
                                        "MTSI": .07, "CIBR": .10, "PANW": .08, "CRWD": .06, "NET": .05, "PWR": .07},
+    "Recommended: ERC VTI+BRK": {"VTI": .12, "BRK-B": .10, "GOOGL": .09, "AMZN": .08, "ANT": .10, "NVDA": .05,
+                                 "SMH": .07, "MTSI": .06, "CIBR": .09, "PANW": .07, "CRWD": .05, "NET": .04, "PWR": .08},
     "Simpler ETF-heavy": {"VTI": .20, "SMH": .15, "CIBR": .30, "GOOGL": .10, "ANT": .10, "NET": .08, "PANW": .07},
 }
 SCEN = {  # hypothetical theme shocks (not forecasts)
@@ -350,11 +353,12 @@ def part2():
     # ---- trades from current to recommended ($)
     tot = sum(HOLD.values())
     tr = []
-    for k in ["Pasted proposal", "Recommended: ERC AI x Security", "Simpler ETF-heavy"]:
+    for k in ["Pasted proposal", "ERC VTI-core (v1)", "Recommended: ERC VTI+BRK", "Simpler ETF-heavy"]:
         allt = sorted(set(HOLD) | set(CANDS[k]))
         for t in allt:
             tgt = CANDS[k].get(t, 0) * tot
-            tr.append({"Portfolio": k, "Ticker": t, "Now $": HOLD.get(t, 0), "Target $": round(tgt), "Trade $": round(tgt - HOLD.get(t, 0))})
+            tr.append({"Portfolio": k, "Ticker": t, "Now $": HOLD.get(t, 0), "Target $": round(tgt, 2),
+                       "Trade $": round(tgt - HOLD.get(t, 0), 2)})
     TR = pd.DataFrame(tr)
     TR.to_csv(os.path.join(TAB, "trades.csv"), index=False)
     return T, RC, ST, MC, TR
@@ -364,15 +368,15 @@ if __name__ == "__main__":
     T, RC, ST, MC, TR = part2()
     for x in [T, RC, ST, MC]:
         print(x.round(3).to_string())
-    print(TR[TR.Portfolio == "Recommended: ERC AI x Security"].to_string())
+    print(TR[TR.Portfolio == "Recommended: ERC VTI+BRK"].to_string())
 
 
 # ---------------------------------------------------------------------------
 # Part 3: ERC with ANT held at its 10% policy weight inside the objective.
-# This is the optimization behind the "Recommended: ERC AI x Security" weights
-# (rounded to whole percents in CANDS).
+# Compares core choices (VTI only / BRK only / VTI+BRK) under the same theme budgets.
+# The rounded results are the "ERC VTI-core (v1)" and "Recommended: ERC VTI+BRK" weights in CANDS.
 # ---------------------------------------------------------------------------
-REC_UNIV = ["VTI", "NVDA", "SMH", "MTSI", "GOOGL", "AMZN", "CIBR", "PANW", "CRWD", "NET", "PWR"]
+REC_BASE = ["NVDA", "SMH", "MTSI", "GOOGL", "AMZN", "CIBR", "PANW", "CRWD", "NET", "PWR"]
 REC_TB = {"Core": (0.0, 0.15), "AI compute": (0.10, 0.25), "AI platform": (0.15, 0.30),
           "Security": (0.25, 0.40), "Power infra": (0.0, 0.08)}
 
@@ -381,49 +385,69 @@ def part3():
     Rw = panel(UNIV, freq="W-FRI").dropna()
     S_w, _ = shrink_cov(Rw.values)
     S, nm = ant_model(Rw, S_w * 52, UNIV)
-    idx = [nm.index(k) for k in REC_UNIV]
     ia = nm.index("ANT")
-    Sk = S[np.ix_(idx, idx)]
-
-    def full(w):
-        v = np.zeros(len(nm))
-        v[idx] = w
-        v[ia] = ANT_W
-        return v
-
-    def o_erc(w, _S, _m):
-        # equalize risk contributions of the optimized names, ANT included in total risk
-        v = full(w)
-        pv = v @ S @ v
-        rc = (v * (S @ v) / pv)[idx]
-        return ((rc - rc.mean()) ** 2).sum() * 1e3
-
-    def o_div(w, _S, _m):
-        v = full(w)
-        return -(v @ np.sqrt(np.diag(S))) / np.sqrt(v @ S @ v)
-
     _, beta = capm_prior(None, S, nm)
-    rows, wts = [], {}
-    for name, o in [("ERC", o_erc), ("Max diversification", o_div)]:
-        for cap in [0.10, 0.12]:
-            w, ok = solve(o, REC_UNIV, Sk, None, REC_TB, 1 - ANT_W, single_cap=cap, etf_cap=0.30)
-            v = full(w.values)
+
+    def run(keep, tb, kind, single_cap=0.10):
+        idx = [nm.index(k) for k in keep]
+
+        def full(w):
+            v = np.zeros(len(nm))
+            v[idx] = w
+            v[ia] = ANT_W
+            return v
+
+        def o_erc(w, _S, _m):
+            # equalize risk contributions of the optimized names, ANT included in total risk
+            v = full(w)
             pv = v @ S @ v
-            rc = v * (S @ v) / pv
-            key = f"{name} (single cap {cap:.2f})"
-            wts[key] = pd.Series(v, index=nm)
-            rows.append({"Run": key, "Converged": ok, "Vol": np.sqrt(pv), "Beta vs VTI": v @ beta,
-                         "Top-1 risk share": rc.max(), "Top-1 name": nm[int(np.argmax(rc))],
-                         "Diversification ratio": v @ np.sqrt(np.diag(S)) / np.sqrt(pv)})
-    W = pd.DataFrame(wts).loc[REC_UNIV + ["ANT"]]
-    W["Recommended (rounded)"] = pd.Series(CANDS["Recommended: ERC AI x Security"]).reindex(W.index).fillna(0)
-    SUM = pd.DataFrame(rows).set_index("Run")
+            rc = (v * (S @ v) / pv)[idx]
+            return ((rc - rc.mean()) ** 2).sum() * 1e3
+
+        def o_div(w, _S, _m):
+            v = full(w)
+            return -(v @ np.sqrt(np.diag(S))) / np.sqrt(v @ S @ v)
+
+        w, ok = solve(o_erc if kind == "ERC" else o_div, keep, S[np.ix_(idx, idx)], None, tb, 1 - ANT_W,
+                      single_cap=single_cap, etf_cap=0.30)
+        v = full(w.values)
+        pv = v @ S @ v
+        rc = v * (S @ v) / pv
+        stats = {"Converged": ok, "Vol": np.sqrt(pv), "Beta vs VTI": v @ beta, "Top-1 risk share": rc.max(),
+                 "Top-1 name": nm[int(np.argmax(rc))], "Diversification ratio": v @ np.sqrt(np.diag(S)) / np.sqrt(pv)}
+        return pd.Series(v, index=nm), stats
+
+    tb_both = dict(REC_TB, Core=(0.0, 0.25))
+    runs = {
+        "ERC VTI-core": (["VTI"] + REC_BASE, REC_TB, "ERC"),
+        "ERC BRK-core": (["BRK-B"] + REC_BASE, REC_TB, "ERC"),
+        "ERC VTI+BRK (core<=25%)": (["VTI", "BRK-B"] + REC_BASE, tb_both, "ERC"),
+        "Max diversification VTI-core": (["VTI"] + REC_BASE, REC_TB, "MaxDiv"),
+    }
+    wts, rows = {}, {}
+    for k, (keep, tb, kind) in runs.items():
+        wts[k], rows[k] = run(keep, tb, kind)
+    order = ["VTI", "BRK-B"] + REC_BASE + ["ANT"]
+    W = pd.DataFrame(wts).loc[order]
+    for k in ["ERC VTI-core (v1)", "Recommended: ERC VTI+BRK"]:
+        W[k + " rounded"] = pd.Series(CANDS[k]).reindex(W.index).fillna(0)
+    SUM = pd.DataFrame(rows).T
     W.to_csv(os.path.join(TAB, "erc_with_ANT_weights.csv"))
     SUM.to_csv(os.path.join(TAB, "erc_with_ANT_summary.csv"))
-    return W, SUM
+
+    # How each core candidate co-moves with the AI x Security sleeve (weekly, equal-weight sleeve)
+    sleeve = Rw[["NVDA", "SMH", "MTSI", "GOOGL", "AMZN", "MSFT", "CIBR", "PANW", "CRWD", "NET", "PWR"]].mean(1)
+    bad = sleeve <= sleeve.quantile(0.10)
+    CORE = pd.DataFrame({c: {"Corr to sleeve": Rw[c].corr(sleeve), "Beta to sleeve": Rw[c].cov(sleeve) / sleeve.var(),
+                             "Avg weekly ret, sleeve worst-10% weeks": Rw[c][bad].mean()}
+                         for c in ["VTI", "BRK-B"]}).T
+    CORE.loc["Sleeve (EW)"] = [1.0, 1.0, sleeve[bad].mean()]
+    CORE.to_csv(os.path.join(TAB, "core_vs_sleeve.csv"))
+    return W, SUM, CORE
 
 
 if __name__ == "__main__":
-    W, SUM = part3()
+    W, SUM, CORE = part3()
     print(W.round(3).to_string())
     print(SUM.round(3).to_string())
+    print(CORE.round(4).to_string())
