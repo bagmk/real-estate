@@ -159,4 +159,41 @@ cd portfolio/thematic/src
 bash fetch_data.sh
 python3 thematic.py      # parts 1-3: tables -> ../output/tables
 python3 figures.py       # figures -> ../output/figures
+python3 bw_vs_gpu.py     # section 8 chart (hand-transcribed data, no download)
 ```
+
+
+## 8. 참고: 2000년 대역폭 가격 vs 2026년 H100 임대가
+
+![bandwidth vs GPU rental](output/figures/bandwidth_vs_gpu_rental.png)
+
+공급사(Cisco, NVIDIA)가 아니라 **그 장비로 만든 상품의 가격**을 비교했습니다. 과잉 건설은 주가보다 이 가격에 먼저 드러납니다.
+
+**결과 (2026-12-12 기준)**
+- 대역폭(US IP transit $/Mbps): 1998–2010년에 오른 해가 없습니다. Cisco 고점 전후 모두 연 −36% 안팎으로 하락했습니다.
+- H100 임대가: 2023 H1 → 2025-10은 연 −21%였습니다. 그 뒤 Silicon Data 지수는 1년간 +58%($2.00 → $3.17)입니다. 같은 지표끼리만 계산한 값입니다.
+- 상관계수:
+  - 고점 정렬, 로그 수준: r = −0.83 (겹치는 기간 약 1.9년)
+  - 시작점 정렬, 12개월 변화율: r = −0.92
+  - 독립 관측치가 3–4개뿐이라 이 숫자들에 통계적 의미는 없습니다. 의미 있는 정보는 경로의 방향이 반대라는 점입니다.
+
+**해석**
+- 2000년에는 공급사 주가가 고점일 때 상품 가격이 이미 무너지고 있었습니다.
+- 2026년에는 NVDA가 고점 대비 −48%인데 H100 임대가가 오르고 있습니다. 신세대(Blackwell) 공급이 늘어나는 와중이라 더 강한 신호입니다.
+- 따라서 아직은 "수요 없는 과잉 건설"이 아니라 capex 사이클이나 자금조달 위험에 가깝습니다.
+
+**전환 신호**
+- Silicon Data H100 지수가 3개월 연속 하락하거나 고점 대비 −20% 이하로 내려갈 때
+- 또는 SemiAnalysis 1년 계약가가 하락으로 돌아설 때
+
+**한계**
+- GPU 지표 두 개를 섞어 썼습니다. 1년 계약가 조사의 중간값과 neocloud 시간당 지수는 수준이 다릅니다(2025-09 기준 $1.70 vs $2.13). 12개월 변화율 r은 이 둘을 이어 붙인 시계열로 계산해 반등 폭이 부풀려져 있습니다.
+- 대역폭은 연간값이고 transit 가격입니다(다크파이버나 파장 가격이 아님). B 패널에서는 각 연도의 중간 시점에 찍었습니다.
+- 대역폭 하락에는 광전송 장비(DWDM) 기술에 따른 원가 하락도 섞여 있습니다.
+- DrPeering 2011년 이후 값은 전망치라 제외했습니다. DrPeering 원문은 리다이렉트 오류로 직접 열지 못해 검색 결과의 표를 썼습니다. 양 끝값은 The Register(2015)와 일치합니다.
+
+**출처**
+- DrPeering, "Internet Transit Pricing: Historical and Projected"
+- rillor.com H100 임대가 이력(SemiAnalysis, Silicon Data, Lambda 인용)
+- silicondata.com SDH100RT
+- data.ornn.com(교차 확인용)
